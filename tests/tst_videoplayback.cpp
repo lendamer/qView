@@ -4,6 +4,8 @@
 #include <QGraphicsScene>
 #include <QGraphicsVideoItem>
 #include <QMediaPlayer>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QVideoFrame>
 #include <QVideoFrameFormat>
 #include <QVideoSink>
@@ -21,6 +23,7 @@ private slots:
     void validMp4BecomesReady();
     void generatedSubtitlesStayHidden();
     void videoLoopsAndSupportsPlaybackControls();
+    void videoAudioSettingControlsMute();
     void videoUsesNativeSceneGeometryAndRotation();
     void decodedFrameRotationIsNotAppliedTwice();
     void videoScaleSurvivesLoopBoundary();
@@ -125,6 +128,44 @@ void VideoPlaybackTests::videoLoopsAndSupportsPlaybackControls()
             wrapped = true;
     });
     QTRY_VERIFY_WITH_TIMEOUT(wrapped, 5000);
+}
+
+static void setVideoAudioEnabled(bool enabled)
+{
+    QSettings().setValue("options/videoaudioenabled", enabled);
+    qvApp->getSettingsManager().loadSettings();
+}
+
+void VideoPlaybackTests::videoAudioSettingControlsMute()
+{
+    QVERIFY(!qvApp->getSettingsManager().getBool("videoaudioenabled", true));
+
+    setVideoAudioEnabled(true);
+    QVGraphicsView view;
+    view.resize(640, 480);
+    view.show();
+    view.loadFile(fixture(QStringLiteral("audio.mp4")));
+    QTRY_VERIFY_WITH_TIMEOUT(view.getCurrentFileDetails().isVideoLoaded, 10000);
+    QVERIFY(!view.isMuted());
+
+    // Turning the setting off mutes the video that is already playing
+    setVideoAudioEnabled(false);
+    QVERIFY(view.isMuted());
+
+    // A manual unmute survives unrelated settings changes
+    view.setMuted(false);
+    QSettings().setValue("options/slideshowtimer", 7);
+    qvApp->getSettingsManager().loadSettings();
+    QVERIFY(!view.isMuted());
+    QSettings().remove("options/slideshowtimer");
+    qvApp->getSettingsManager().loadSettings();
+
+    // The next video follows the setting again
+    view.loadFile(fixture(QStringLiteral("loop.mp4")));
+    QTRY_VERIFY_WITH_TIMEOUT(view.getCurrentFileDetails().fileInfo.fileName()
+                                     == QStringLiteral("loop.mp4")
+                             && view.getCurrentFileDetails().isVideoLoaded, 10000);
+    QVERIFY(view.isMuted());
 }
 
 void VideoPlaybackTests::videoUsesNativeSceneGeometryAndRotation()
@@ -351,6 +392,17 @@ void VideoPlaybackTests::gifStillReportsAnimationControls()
 
 int main(int argc, char *argv[])
 {
+    // Isolate settings so tests use defaults and never touch the user's real preferences
+    QTemporaryDir settingsDirectory;
+    if (!settingsDirectory.isValid())
+        return 1;
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
+    QCoreApplication::setOrganizationName("qView Loop Tests");
+    QCoreApplication::setApplicationName("VideoPlayback");
+    QSettings().setValue("options/updatenotifications", false);
+    QSettings().setValue("firstlaunch", true);
+    QSettings().setValue("options/language", "en");
     QVApplication app(argc, argv);
     VideoPlaybackTests tests;
     return QTest::qExec(&tests, argc, argv);

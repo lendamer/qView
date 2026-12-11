@@ -1,10 +1,10 @@
 # qView Loop
 
-Local fork of https://github.com/jurplel/qView with original-file MP4 playback in the existing image viewer. MP4s autoplay and repeat in mixed image/video folders. Audio starts muted.
+Local fork of https://github.com/jurplel/qView with original-file MP4 playback in the existing image viewer. MP4s autoplay and repeat in mixed image/video folders. Audio is off by default; turn on **Options → Miscellaneous → Play video audio** to hear it.
 
 - Left/Right: previous/next file.
 - P: pause/resume GIF or MP4.
-- M: mute/unmute video.
+- M: mute/unmute the current video (the next video follows the setting again).
 - Use the existing zoom, original-size, rotation and fullscreen actions.
 - GIF frame stepping and saving remain GIF-only. Copying a video copies its file URL.
 

@@ -52,7 +52,8 @@ public:
         AllowMimeContentDetection,
         SaveRecents,
         UpdateNotifications,
-        SkipHidden
+        SkipHidden,
+        VideoAudioEnabled
     };
     Q_ENUM(Setting)
 

@@ -978,6 +978,16 @@
             </property>
            </widget>
           </item>
+          <item row="18" column="1">
+           <widget class="QCheckBox" name="videoAudioCheckbox">
+            <property name="toolTip">
+             <string>Play the audio track of videos. When off, videos start muted (they can still be unmuted from the menu)</string>
+            </property>
+            <property name="text">
+             <string>Play video &amp;audio</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </widget>

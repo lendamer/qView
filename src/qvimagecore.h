@@ -165,6 +165,7 @@ private:
     int videoPresentationRotation = 0;
 
     int colorSpaceConversion = -1;
+    bool videoAudioEnabled = false;
 
     static QCache<QString, ReadData> imageCache;
 

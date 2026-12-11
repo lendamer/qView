@@ -148,7 +148,7 @@ void QVImageCore::loadVideo(const QString &fileName, quint64 requestId)
     loadedVideo = player;
     player->setObjectName("activeVideoPlayer");
     audioOutput = new QAudioOutput(player);
-    audioOutput->setMuted(true);
+    audioOutput->setMuted(!qvGetSettingBool(VideoAudioEnabled));
     player->setAudioOutput(audioOutput);
     player->setVideoOutput(videoOutput);
     player->setLoops(QMediaPlayer::Infinite);
@@ -935,6 +935,14 @@ void QVImageCore::settingsUpdated()
     updateFolderInfo();
 
     bool changedImagePreprocessing = false;
+
+    // videoaudioenabled: apply to the currently playing video only when the setting changes,
+    // so an unrelated settings change doesn't undo a manual mute/unmute
+    const bool newVideoAudioEnabled = qvGetSettingBool(VideoAudioEnabled);
+    if (newVideoAudioEnabled != videoAudioEnabled) {
+        videoAudioEnabled = newVideoAudioEnabled;
+        setMuted(!videoAudioEnabled);
+    }
 
     // colorspaceconversion
     if (colorSpaceConversion != qvGetSettingInt(ColorSpaceConversion)) {
